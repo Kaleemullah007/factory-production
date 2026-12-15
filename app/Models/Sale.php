@@ -3,11 +3,11 @@
 namespace App\Models;
 
 use App\Http\Traits\FilterByUser;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Sale extends Model
@@ -38,33 +38,35 @@ class Sale extends Model
         'serial_series',
     ];
 
-    protected $casts = ['due_date' => 'date'];
-
-    public function Customer(): BelongsTo
+    protected function casts(): array
     {
-        return $this->belongsTo('App\Models\User', 'user_id', 'id');
+        return [
+            'due_date' => 'date',
+        ];
     }
 
-    public function Product(): BelongsTo
+    public function customer(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Product', 'product_id', 'id');
+        return $this->belongsTo(User::class, 'user_id', 'id');
     }
 
-    public function Products(): HasMany
+    public function product(): BelongsTo
     {
-        return $this->HasMany('App\Models\SaleProduct', 'sale_id', 'id');
+        return $this->belongsTo(Product::class, 'product_id', 'id');
+    }
+
+    public function products(): HasMany
+    {
+        return $this->hasMany(SaleProduct::class, 'sale_id', 'id');
     }
 
     public function saleProducts(): HasMany
     {
         return $this->hasMany(SaleProduct::class);
     }
-    // protected function amount(): Attribute
-    // {
-    //     return Attribute::make(
-    //         get: fn($value) => $value / 100,
-    //         set: fn($value) => $value * 100,
-    //     );
-    // }
 
+    public function gatePass(): HasOne
+    {
+        return $this->hasOne(GatePass::class);
+    }
 }

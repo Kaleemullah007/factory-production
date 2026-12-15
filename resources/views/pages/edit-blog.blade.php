@@ -64,7 +64,7 @@ Edit Blog
                                     <label for="tags" class="form-label fs-6 mt-2">{{__('en.Tags')}}</label>
                                 </div>
                                 <div class="col-lg-8 col-md-8 col-sm-8 col-12">
-                                    <select class="form-select border-secondary @error('tags') is-invalid @enderror" multiple name="tags" id="tags" autocomplete="tags" required>
+                                    <select class="form-select border-secondary select2 @error('tags') is-invalid @enderror" multiple name="tags" id="tags" autocomplete="tags" required>
                                         <option>{{__('en.Choose')}}</option>
                                         <option value="1" @if(old('tags') == 1) 'selected' @endif selected>{{__('en.Tag')}} 1</option>
                                         <option value="2" @if(old('tags') == 2) 'selected' @endif >{{__('en.Tag')}} 2</option>

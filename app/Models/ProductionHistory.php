@@ -9,7 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProductionHistory extends Model
 {
-    use FilterByUser,HasFactory;
+    use FilterByUser;
+    use HasFactory;
 
     protected $fillable = [
         'name',
@@ -20,13 +21,13 @@ class ProductionHistory extends Model
         'product_id',
     ];
 
-    public function RawMaterial(): BelongsTo
+    public function rawMaterial(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Purchase', 'purchase_id', 'id');
+        return $this->belongsTo(Purchase::class, 'purchase_id', 'id');
     }
 
-    public function Product(): BelongsTo
+    public function product(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Product', 'product_id', 'id');
+        return $this->belongsTo(Product::class, 'product_id', 'id');
     }
 }

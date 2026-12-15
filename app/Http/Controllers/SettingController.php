@@ -5,16 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Intervention\Image\ImageManagerStatic as Image;
+use Intervention\Image\Laravel\Facades\Image;
 
 class SettingController extends Controller
 {
-    public function __construct()
-    {
-
-        $this->middleware(['auth', 'verified']);
-    }
-
     public function adminPanelSetting()
     {
         return view('pages.admin-panel-setting');
@@ -126,7 +120,7 @@ class SettingController extends Controller
             $path = public_path().'/images';
             $filename = rand(11111111, 99999999).$image->getClientOriginalName();
 
-            $image_resize = Image::make($image->getRealPath());
+            $image_resize = Image::read($image->getRealPath());
             $image_resize->resize(80, 80);
             $image_resize->save(public_path('/images/'.$filename));
             $currentAvatar = auth()->user()->picture;
@@ -144,7 +138,7 @@ class SettingController extends Controller
             $path = public_path().'/images/';
             $filename = rand(11111111, 99999999).$image->getClientOriginalName();
 
-            $image_resize = Image::make($image->getRealPath());
+            $image_resize = Image::read($image->getRealPath());
             $image_resize->resize(80, 80);
             $image_resize->save(public_path('/images/'.$filename));
             $currentAvatar = auth()->user()->logo;
@@ -155,6 +149,26 @@ class SettingController extends Controller
             }
             $user->logo = $filename;
         }
+
+        if ($request->has('signature')) {
+
+            $image = $request->file('signature');
+            $path = public_path().'/images/';
+            $filename = rand(11111111, 99999999).$image->getClientOriginalName();
+
+            $image_resize = Image::read($image->getRealPath());
+            $image_resize->resize(200, 80);
+            $image_resize->save(public_path('/images/'.$filename));
+            $currentSignature = auth()->user()->signature;
+            $signature = $path.'/'.$currentSignature;
+            if (file_exists($signature)) {
+
+                @unlink($signature);
+            }
+            $user->signature = $filename;
+        }
+
+        $user->print_signature = $request->has('print_signature') ? 1 : 0;
 
         $current = $user->password;
 
@@ -168,17 +182,17 @@ class SettingController extends Controller
             $pass = $user->password;
         }
 
-        $user->business_email = $request->business_email ?? null;
-        $user->business_name = $request->business_name ?? 'Inventory System';
-        $user->address = $request->address ?? null;
-        $user->postal_code = $request->postal_code ?? null;
-        $user->country = $request->country ?? 'Pakistan';
-        $user->business_phone = $request->business_phone ?? '';
-        $user->invoice_template = $request->current_template ?? 'view-sale';
-        $user->per_page = $request->per_page ?? 10;
+        $user->business_email = $request->business_email ?? $user->business_email;
+        $user->business_name = $request->business_name ?? $user->business_name;
+        $user->address = $request->address ?? $user->address;
+        $user->postal_code = $request->postal_code ?? $user->postal_code;
+        $user->country = $request->country ?? $user->country;
+        $user->business_phone = $request->business_phone ?? $user->business_phone;
+        $user->invoice_template = $request->current_template ?? $user->invoice_template;
+        $user->per_page = $request->per_page ?? $user->per_page;
         $user->password = $pass;
-        $user->custom_note_heading = $request->custom_note ?? 'NOTICE:';
-        $user->custom_note = $request->custom_note_heading ?? 'A finance charge of 1.5% will be made on unpaid balances after 30 days.';
+        $user->custom_note_heading = $request->custom_note_heading ?? $user->custom_note_heading ?? 'NOTICE:';
+        $user->custom_note = $request->custom_note ?? $user->custom_note ?? 'A finance charge of 1.5% will be made on unpaid balances after 30 days.';
         $user->save();
 
         $request->session()->flash('success', 'Profile updated successfully.');

@@ -4,6 +4,10 @@
     Edit Sale
 @endsection
 
+@section('style')
+    <link rel="stylesheet" href="{{ asset('assets/libs/custom/css/sale-form.css') }}">
+@endsection
+
 @section('content')
     <div class="container">
         <div class="container">
@@ -14,7 +18,7 @@
             </div>
             <hr>
             <div class="row p-3">
-                <div class="shadow-css">
+                <div class="shadow-css sale-card">
                     @include('message')
                     <form method="POST" action="{{route('sale.update',$sale->id)}}" enctype="">
                         @method('patch')
@@ -33,6 +37,7 @@
                                 @php
                                 $counter = 1;
                             @endphp
+                            <div class="sale-section-title first">{{ __('en.Products') }}</div>
                             <div class="setting">
                                 @if (old('products'))
                                 @foreach (old('products') as $key => $product_old)
@@ -42,7 +47,7 @@
                                             <label for="product_id"
                                                 class="form-label fs-6">{{ __('en.Product') }}</label>
                                             <?php $selected_qty =0; ?>
-                                            <select class="form-select  {!! $errors->has('products.' . $key . '.product_id') ? '  is-invalid' : 'border-dark' !!}"
+                                            <select class="form-select select2 {!! $errors->has('products.' . $key . '.product_id') ? '  is-invalid' : 'border-dark' !!}"
                                                 name="products[{{ $key }}][product_id]"
                                                 id="{{ $key }}-product_id" autocomplete="product_id" required
                                                 onchange="getPrice({{$key}})"
@@ -117,7 +122,7 @@
                                     </div>
                                 @endforeach
                             @else
-                                @foreach ($sale->Products as $sale_product )
+                                @foreach ($sale->products as $sale_product )
                                     <div class="setting-row row d-flex " id="setting-row{{ $counter }}">
                                         <span class='totalrecord-settings'></span>
                                         <div class="col-lg-4 col-md-6 col-12 pt-1">
@@ -125,7 +130,7 @@
                                                 $selected_qty =0
                                             @endphp
                                             <label for="product_id" class="form-label fs-6">{{ __('en.Product') }}</label>
-                                            <select class="form-select border-dark @error('product_id') is-invalid @enderror"
+                                            <select class="form-select border-dark select2 @error('product_id') is-invalid @enderror"
                                                 name="products[{{ $counter }}][product_id]"
                                                 id="{{ $counter }}-product_id" autocomplete="product_id" required
                                                 onchange="getPrice({{$counter}})">
@@ -204,9 +209,10 @@
                                 @endforeach
                                 @endif
                             </div>
+                            <div class="sale-section-title">{{ __('en.Sale Details') }}</div>
                             <div class="col-lg-4 col-md-6 col-12 pt-1">
                                 <label for="user_id" class="form-label fs-6">{{ __('en.Customer') }}</label>
-                                <select class="form-select mb-2 border-dark @error('user_id') is-invalid @enderror" name="user_id" id="user_id" autocomplete="user_id" required>
+                                <select class="form-select mb-2 border-dark select2 @error('user_id') is-invalid @enderror" name="user_id" id="user_id" autocomplete="user_id" required>
                                     <option>{{__('en.Choose')}}</option>
                                     @foreach ($customers as $customer)
                                         <option value="{{$customer->id}}" @selected($customer->id == $sale->user_id) >{{$customer->name}}</option>
@@ -290,7 +296,8 @@
                         </div>
                         <div class="row justify-content-end mt-4">
                             <div class="col-lg-4 col-md-6 col-12">
-                                <table class="table table-striped border table-sm border-secondary">
+                                <div class="sale-summary-card">
+                                <table class="table table-sm mb-0">
                                     <tbody>
                                         <tr>
                                             <th class="col-4">{{__('en.Sub-Total')}}</th>
@@ -314,6 +321,7 @@
                                         </tr>
                                     </tbody>
                                 </table>
+                                </div>
                             </div>
                         </div>
                         <!-- save button row included below -->

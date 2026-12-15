@@ -21,12 +21,6 @@ class HomeController extends Controller
      *
      * @return void
      */
-    public function __construct()
-    {
-
-        $this->middleware(['auth', 'verified']);
-    }
-
     /**
      * Show the application dashboard.
      *
@@ -42,11 +36,14 @@ class HomeController extends Controller
     {
 
         $start_date = date('Y-m-01');
-        $end_date = date('Y-m-d');
+        $end_date = date('Y-m-t');
         $result = $this->dashboardStat($start_date, $end_date);
 
+        $currentYear = (int) date('Y');
+        $chartYears = range($currentYear, $currentYear - 4);
+
         // dd($result);
-        return view('pages.dashboard', compact('result'));
+        return view('pages.dashboard', compact('result', 'chartYears'));
     }
 
     public function getDashboard(Request $request)
@@ -127,7 +124,7 @@ class HomeController extends Controller
 
         // dd($sales);
 
-        $latest_sales = Sale::with(['Customer', 'Products'])->whereDate('created_at', '>=', $start_date)
+        $latest_sales = Sale::with(['customer', 'products'])->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->take(10)
             ->latest()
@@ -202,6 +199,62 @@ class HomeController extends Controller
             'other_in_hand' => $other_in_hand,
 
         ];
+    }
+
+    public function getYearlyChart(Request $request)
+    {
+        $year = (int) ($request->year ?? date('Y'));
+
+        $purchases = PurchaseHistory::selectRaw('MONTH(created_at) as month, SUM(total) as total')
+            ->whereYear('created_at', $year)
+            ->groupBy('month')
+            ->pluck('total', 'month');
+
+        $production = ProductionHistory::join('purchases', 'production_histories.purchase_id', '=', 'purchases.id')
+            ->selectRaw('MONTH(production_histories.created_at) as month, SUM((production_histories.qty + production_histories.wastage_qty) * purchases.price) as total')
+            ->whereYear('production_histories.created_at', $year)
+            ->groupBy('month')
+            ->pluck('total', 'month');
+
+        $sales = Sale::selectRaw('MONTH(created_at) as month, SUM(total) as total, SUM(cost_total) as cost_total')
+            ->whereYear('created_at', $year)
+            ->groupBy('month')
+            ->get()
+            ->keyBy('month');
+
+        $expenses = Expense::selectRaw('MONTH(created_at) as month, SUM(amount) as total')
+            ->whereYear('created_at', $year)
+            ->groupBy('month')
+            ->pluck('total', 'month');
+
+        $labels = [];
+        $purchaseData = [];
+        $productionData = [];
+        $saleData = [];
+        $profitData = [];
+
+        for ($month = 1; $month <= 12; $month++) {
+            $labels[] = date('M', mktime(0, 0, 0, $month, 1));
+
+            $purchaseData[] = round($purchases[$month] ?? 0, 2);
+            $productionData[] = round($production[$month] ?? 0, 2);
+
+            $saleTotal = $sales->has($month) ? (float) $sales->get($month)->total : 0;
+            $saleCost = $sales->has($month) ? (float) $sales->get($month)->cost_total : 0;
+            $expenseTotal = (float) ($expenses[$month] ?? 0);
+
+            $saleData[] = round($saleTotal, 2);
+            $profitData[] = round($saleTotal - $saleCost - $expenseTotal, 2);
+        }
+
+        return response()->json([
+            'year' => $year,
+            'labels' => $labels,
+            'purchases' => $purchaseData,
+            'production' => $productionData,
+            'sale' => $saleData,
+            'profit' => $profitData,
+        ]);
     }
 
     public function changeLang($langcode)

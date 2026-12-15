@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Customer extends Model
 {
-    use FilterByUser,HasFactory;
+    use FilterByUser, HasFactory;
 
     protected $table = 'users';
 
@@ -36,7 +36,12 @@ class Customer extends Model
         'owner_id',
     ];
 
-    protected $dates = ['last_login_at'];
+    protected function casts(): array
+    {
+        return [
+            'last_login_at' => 'datetime',
+        ];
+    }
 
     /**
      * The attributes that should be hidden for serialization.
@@ -50,11 +55,11 @@ class Customer extends Model
 
     public function customerSale(): HasMany
     {
-        return $this->hasMany('App\Models\Sale', 'user_id', 'id');
+        return $this->hasMany(Sale::class, 'user_id', 'id');
     }
 
-    public function DespositSum(): HasMany
+    public function depositSum(): HasMany
     {
-        return $this->hasMany('App\Models\DepositHistory', 'user_id', 'id');
+        return $this->hasMany(DepositHistory::class, 'user_id', 'id');
     }
 }

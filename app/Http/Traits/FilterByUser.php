@@ -6,22 +6,19 @@ use Illuminate\Database\Eloquent\Builder;
 
 trait FilterByUser
 {
-    public static function boot()
+    public static function bootFilterByUser(): void
     {
-        parent::boot();
-
-        self::addGlobalScope(function (Builder $builder) {
-
-            $role = 'vendor';
-            if (isset(auth()->user()->user_type)) {
-                $role = auth()->user()->user_type;
+        static::addGlobalScope('filter_by_user', function (Builder $builder) {
+            if (! auth()->check()) {
+                return;
             }
 
-            if ($role == 'vendor') {
+            $role = auth()->user()->user_type ?? 'vendor';
+
+            if ($role === 'vendor') {
                 $builder->where('owner_id', auth()->id());
-            } elseif ($role == 'admin') {
-                // It'll show all record
             }
+            // admin sees all records
         });
     }
 }

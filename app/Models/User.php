@@ -7,11 +7,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasFactory, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -40,8 +39,6 @@ class User extends Authenticatable implements MustVerifyEmail
         'logo',
     ];
 
-    protected $dates = ['last_login_at'];
-
     /**
      * The attributes that should be hidden for serialization.
      *
@@ -53,13 +50,16 @@ class User extends Authenticatable implements MustVerifyEmail
     ];
 
     /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
+     * Get the attributes that should be cast.
      */
-    protected $casts = [
-        'email_verified_at' => 'datetime',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'last_login_at' => 'datetime',
+            'password' => 'hashed',
+        ];
+    }
 
     /**
      * Relationship to UserRole model.
@@ -70,12 +70,9 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Determine if $this has a specific role.
-     *
-     * @param  \Illuminate\Support\Collection}string  $role
-     * @return bool
+     * Determine if the user has a specific role.
      */
-    public function is($role)
+    public function hasRole(string|iterable $role): bool
     {
         foreach (collect($role) as $r) {
             if ($this->roles->contains('role', $r)) {

@@ -13,38 +13,63 @@
   <body>
       <header class="clearfix">
         @if ($hide == true)
-        <div class="row d-flex justify-content-between">
-          <div class="col">
-          <a href="{{ route('sale.index') }}" class="btn btn-secondary"><i class="bi bi-arrow-left-short"></i>Back</a>
-        </div>
-          <div class="col" id="logo">
-
-            <img src="/images/{{auth()->user()->logo}}">
-
-
+        <div class="invoice-actions">
+          <div class="invoice-actions-left">
+            <a href="{{ route('sale.index') }}" class="btn-secondary"><i class="bi bi-arrow-left-short"></i>Back</a>
           </div>
-          <div class="col">
-            <form method="get" action="{{route('generate-pdf',$sales->id)}}">
-                {{-- <button type="submit">Download!</button> --}}
-                <button class="btn btn-success float-end"  ><i class="bi bi-printer me-2"></i>Print</button>
+          <div class="invoice-actions-right">
+            @if ($sales->gatePass)
+                <a href="{{ route('gate-pass.show', $sales->gatePass->id) }}" class="btn-outline-primary">
+                    <i class="bi bi-truck"></i>View Gate Pass</a>
+            @else
+                <a href="{{ route('gate-pass.create', $sales->id) }}" class="btn-primary">
+                    <i class="bi bi-truck"></i>Generate Gate Pass</a>
+            @endif
+            <form method="get" action="{{route('generate-pdf',$sales->id)}}" style="display:inline;">
+                <button class="btn-success"><i class="bi bi-printer"></i>Print</button>
              </form>
-            {{-- <button class="btn btn-success float-end"   onclick="printPageArea('printableArea')" ><i class="bi bi-printer me-2"></i>Print</button> --}}
           </div>
         </div>
         @endif
 
+        @if (auth()->user()->logo && file_exists(public_path('images/' . auth()->user()->logo)))
+        <div id="logo">
+            <img src="/images/{{auth()->user()->logo}}">
+        </div>
+        @endif
+
         <h1>INVOICE {{$sales->id}}</h1>
+        @php
+            $companyAddressParts = array_filter([
+                auth()->user()->address,
+                auth()->user()->postal_code,
+                auth()->user()->country,
+            ]);
+            $customerAddressParts = array_filter([
+                $sales->customer->address ?? null,
+                $sales->customer->postal_code ?? null,
+                $sales->customer->country ?? null,
+            ]);
+        @endphp
         <div id="company" class="clearfix">
-          <div>{{auth()->user()->business_name}}</div>
-          <div>{{auth()->user()->address}},<br /> {{auth()->user()->postal_code}}, {{auth()->user()->country}}</div>
+          <div>{{ auth()->user()->business_name ?: 'Your Business Name' }}</div>
+          @if (count($companyAddressParts))
+          <div>{{ implode(', ', $companyAddressParts) }}</div>
+          @endif
+          @if (auth()->user()->business_phone)
           <div>{{auth()->user()->business_phone}}</div>
+          @endif
+          @if (auth()->user()->business_email)
           <div><a href="mailto:{{auth()->user()->business_email}}">{{auth()->user()->business_email}}</a></div>
+          @endif
         </div>
         <div id="project">
           <div><span>Customer</span> Details</div>
-          <div><span>Name -</span>{{$sales->Customer->name}}</div>
-          <div><span>ADDRESS</span> {{$sales->Customer->address}}, {{$sales->Customer->address}}, {{$sales->Customer->address}}</div>
-          <div><span>EMAIL</span> <a href="mailto:{{$sales->Customer->email}}">{{$sales->Customer->email}}</a></div>
+          <div><span>Name -</span>{{$sales->customer->name}}</div>
+          @if (count($customerAddressParts))
+          <div><span>ADDRESS</span> {{ implode(', ', $customerAddressParts) }}</div>
+          @endif
+          <div><span>EMAIL</span> <a href="mailto:{{$sales->customer->email}}">{{$sales->customer->email}}</a></div>
           <div><span>DATE</span>{{$sales->created_at->toFormattedDateString()}}</div>
           <div><span>DUE DATE</span>{{$sales->created_at->toFormattedDateString()}}</div>
         </div>
@@ -60,7 +85,7 @@
             </tr>
           </thead>
           <tbody>
-            @foreach ($sales->Products as $sale )
+            @foreach ($sales->products as $sale )
             <tr>
               <td class="service">{{$sale->product_name}}</td>
               <td class="unit">{{auth()->user()->currency}}{{$sale->sale_price}}</td>

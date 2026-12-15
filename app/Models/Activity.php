@@ -10,20 +10,16 @@ class Activity extends Model
     use HasFactory;
 
     /**
-     * The attributes that should be cast to native types.
-     *
-     * @var array
+     * Get the attributes that should be cast.
      */
-    protected $casts = [
-        'edits' => 'collection',
-    ];
-
-    /**
-     * The attributes that should be mutated to dates.
-     *
-     * @var array
-     */
-    protected $dates = ['created_at', 'updated_at'];
+    protected function casts(): array
+    {
+        return [
+            'edits' => 'collection',
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
+        ];
+    }
 
     /**
      * The fields which can't be mass-assigned.
@@ -41,30 +37,22 @@ class Activity extends Model
 
     /**
      * Get the after value of an edit.
-     *
-     * @param  string  $field
-     * @return string
      */
-    public function after($field)
+    public function after(string $field): mixed
     {
         return $this->edits[$field][1];
     }
 
     /**
      * Get the before value of an edit.
-     *
-     * @param  string  $field
-     * @return string
      */
-    public function before($field)
+    public function before(string $field): mixed
     {
         return $this->edits[$field][0];
     }
 
     /**
      * Relationship with the Model this activity is tracking.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\MorphTo
      */
     public function model()
     {
@@ -73,8 +61,6 @@ class Activity extends Model
 
     /**
      * Relationship with User model.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\MorphTo
      */
     public function user()
     {

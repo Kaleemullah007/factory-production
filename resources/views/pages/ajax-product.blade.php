@@ -1,4 +1,5 @@
 @include('message')
+<div class="table-responsive">
 <table class="table border ">
     <thead>
         <tr>
@@ -57,3 +58,4 @@
         @endif
     </tbody>
 </table>
+</div>

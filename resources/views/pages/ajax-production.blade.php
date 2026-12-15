@@ -1,5 +1,6 @@
 @include('message')
 
+<div class="table-responsive">
 <table class="table border table-striped">
     <thead>
         <tr>
@@ -25,8 +26,8 @@
         @foreach ($productions as $production)
             <tr>
                 <th>{{ $counter }}</th>
-                <td>{{ $production->RawMaterial->name??null }}</td>
-                <td>{{ $production->Product->name??null }}</td>
+                <td>{{ $production->rawMaterial->name??null }}</td>
+                <td>{{ $production->product->name??null }}</td>
                 <td>{{ $production->qty }}</td>
                 <td>{{ $production->wastage_qty }}</td>
                 <td>
@@ -50,3 +51,4 @@
     @endif
     </tbody>
 </table>
+</div>

@@ -16,6 +16,6 @@ class Purchase extends Model
 
     public function vendor(): BelongsTo
     {
-        return $this->belongsTo('App\Models\User', 'user_id', 'id');
+        return $this->belongsTo(User::class, 'user_id', 'id');
     }
 }

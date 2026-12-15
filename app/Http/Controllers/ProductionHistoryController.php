@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreProductionHistoryRequest;
 use App\Http\Requests\UpdateProductionHistoryRequest;
 use App\Models\Product;
+use App\Models\ProductCostLedger;
 use App\Models\ProductionHistory;
 use App\Models\Purchase;
 use Illuminate\Http\RedirectResponse;
@@ -14,12 +15,6 @@ use Illuminate\View\View;
 
 class ProductionHistoryController extends Controller
 {
-    public function __construct()
-    {
-
-        $this->middleware(['auth', 'verified']);
-    }
-
     /**
      * Display a listing of the resource.
      */
@@ -49,7 +44,7 @@ class ProductionHistoryController extends Controller
     {
 
         $productions = ProductionHistory::query()
-            ->with(['Product', 'RawMaterial']);
+            ->with(['product', 'rawMaterial']);
 
         $search = $request->search;
         $dates = $request->daterange;
@@ -61,14 +56,13 @@ class ProductionHistoryController extends Controller
             $productions = $productions->whereDate('created_at', '>=', $start_date)
                 ->whereDate('created_at', '<=', $end_date);
         }
-        if ($search != null) {
-
-            $productions = $productions
-                ->whereHas('RawMaterial', function ($q) use ($search) {
+        if ($search != null && $search !== '') {
+            $productions = $productions->where(function ($query) use ($search) {
+                $query->whereHas('rawMaterial', function ($q) use ($search) {
                     $q->where('name', 'like', '%'.$search.'%');
-                })->
-            orWhereHas('Product', function ($q) use ($search) {
-                $q->where('name', 'like', '%'.$search.'%');
+                })->orWhereHas('product', function ($q) use ($search) {
+                    $q->where('name', 'like', '%'.$search.'%');
+                });
             });
         }
 
@@ -112,8 +106,8 @@ class ProductionHistoryController extends Controller
 
                 $orders = [
                     '',
-                    $sale->Customer->name,
-                    $sale->Product->name,
+                    $sale->customer->name,
+                    $sale->product->name,
                     $sale->sale_price,
                     $sale->qty,
                     $sale->stock,
@@ -175,7 +169,21 @@ class ProductionHistoryController extends Controller
 
             $perchase->decrement('qty', $total_purchase_stock);
             // dd($request->validated());
-            ProductionHistory::create($request->validated());
+            $production = ProductionHistory::create($request->validated());
+
+            ProductCostLedger::create([
+                'owner_id' => auth()->id(),
+                'product_id' => $product->id,
+                'production_history_id' => $production->id,
+                'purchase_id' => $perchase->id,
+                'unit_cost' => $perchase->price,
+                'qty_good' => $request->qty,
+                'qty_wastage' => $request->wastage_qty,
+                'batch_cost' => $perchase->price * ($request->qty + $request->wastage_qty),
+            ]);
+
+            $product->refresh();
+            $product->recalculateAverageCost();
         });
         $request->session()->flash('success', 'Production created successfully.');
 
@@ -278,7 +286,28 @@ class ProductionHistoryController extends Controller
                 $purchase->increment('qty', abs($difference_wastage));
             }
 
-            $products = ProductionHistory::where('id', $production->id)->update($request->validated());
+            $oldProductId = $production->product_id;
+
+            ProductionHistory::where('id', $production->id)->update($request->validated());
+
+            ProductCostLedger::updateOrCreate(
+                ['production_history_id' => $production->id],
+                [
+                    'owner_id' => auth()->id(),
+                    'product_id' => $request->product_id,
+                    'purchase_id' => $request->purchase_id,
+                    'unit_cost' => $purchase->price,
+                    'qty_good' => $request->qty,
+                    'qty_wastage' => $request->wastage_qty,
+                    'batch_cost' => $purchase->price * ($request->qty + $request->wastage_qty),
+                ]
+            );
+
+            $product->recalculateAverageCost();
+            if ($oldProductId != $request->product_id) {
+                $oldProduct = Product::find($oldProductId);
+                $oldProduct?->recalculateAverageCost();
+            }
         });
         $request->session()->flash('success', 'Production updated successfully.');
 
@@ -290,8 +319,29 @@ class ProductionHistoryController extends Controller
      */
     public function destroy(ProductionHistory $production): RedirectResponse
     {
-        $production->dalete();
+        DB::transaction(function () use ($production) {
+            $product = Product::find($production->product_id);
+            $purchase = Purchase::find($production->purchase_id);
 
-        return redirect('production/'.$production->id);
+            // Reverse the physical stock effects this production run had.
+            if ($product) {
+                $product->decrement('stock', abs($production->qty));
+            }
+            if ($purchase) {
+                $purchase->increment('qty', abs($production->qty) + abs($production->wastage_qty));
+            }
+
+            // Remove its entry from the cost ledger and recompute the average.
+            ProductCostLedger::where('production_history_id', $production->id)->delete();
+
+            $production->delete();
+
+            $product?->recalculateAverageCost();
+        });
+
+        $request = request();
+        $request->session()->flash('success', 'Production deleted successfully.');
+
+        return redirect('production');
     }
 }

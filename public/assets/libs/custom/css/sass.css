@@ -12,11 +12,11 @@
     --header-height: 3rem;
 
     /* ===== colors ===== */
-    --main-color: rgb(177, 8, 60);
-    --second-color: rgb(25, 25, 25);
-    --main-grident: linear-gradient(90deg, rgba(177, 8, 60, 1) 25%, rgba(233, 102, 220, 1) 96%);
-    --dark-bg: rgb(36, 36, 36);
-    --main-color-alt: rgb(203, 21, 75);
+    --main-color: rgb(79, 70, 229);
+    --second-color: rgb(30, 41, 59);
+    --main-grident: linear-gradient(90deg, rgba(79, 70, 229, 1) 20%, rgba(139, 92, 246, 1) 100%);
+    --dark-bg: rgb(30, 27, 55);
+    --main-color-alt: rgb(67, 56, 202);
     --text-color: rgb(20, 20, 20);
     --white-color: rgb(255, 255, 255);
     --white-alt: rgb(239, 239, 239);

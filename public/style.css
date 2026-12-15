@@ -138,3 +138,105 @@ footer {
 .text-alignment{
     text-align: right !important;
 }
+
+/* ===== Responsive on-screen layout + action buttons (added) ===== */
+body {
+  width: 100%;
+  max-width: 21cm;
+  height: auto;
+  min-height: 29.7cm;
+  box-sizing: border-box;
+  padding: 20px 24px;
+}
+
+#logo img {
+  max-width: 160px;
+  width: auto;
+  height: auto;
+}
+
+.invoice-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.invoice-actions .invoice-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.invoice-actions a,
+.invoice-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 0.85em;
+  font-family: inherit;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  line-height: 1.2;
+}
+
+.invoice-actions .btn-secondary {
+  background: #eef0f3;
+  color: #334155;
+  border-color: #dde1e6;
+}
+
+.invoice-actions .btn-primary {
+  background: rgb(79, 70, 229);
+  color: #fff;
+}
+
+.invoice-actions .btn-outline-primary {
+  background: #fff;
+  color: rgb(79, 70, 229);
+  border-color: rgb(79, 70, 229);
+}
+
+.invoice-actions .btn-success {
+  background: rgb(22, 163, 74);
+  color: #fff;
+}
+
+#project, #company {
+  min-width: 220px;
+}
+
+@media (max-width: 650px) {
+  #project, #company {
+    float: none;
+    width: 100%;
+    text-align: left;
+  }
+  #project div, #company div {
+    white-space: normal;
+  }
+  h1 {
+    font-size: 1.6em;
+  }
+  table th, table td {
+    padding: 8px 6px;
+    font-size: 0.85em;
+  }
+}
+
+@media print {
+  .invoice-actions {
+    display: none !important;
+  }
+  body {
+    width: 21cm;
+    height: 29.7cm;
+    padding: 0;
+  }
+}

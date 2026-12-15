@@ -1,0 +1,135 @@
+/* Create/Edit Sale page facelift. Scoped to .sale-card so nothing
+   elsewhere in the app (which also uses .shadow-css) is affected. */
+
+.sale-card {
+    padding: 28px;
+    background: #fff;
+}
+
+.sale-section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #4f46e5;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin: 30px 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #eef0fc;
+}
+
+.sale-card > .row.mt-3 > .sale-section-title:first-child,
+.sale-section-title.first {
+    margin-top: 0;
+}
+
+/* --- Line items --- */
+.sale-card .setting {
+    margin-bottom: 4px;
+}
+
+.sale-card .setting-row {
+    background: #f8f9ff;
+    border: 1px solid #eef0fc;
+    border-radius: 12px;
+    padding: 16px 14px 4px;
+    margin: 0 0 14px;
+    transition: box-shadow .15s ease, border-color .15s ease;
+}
+
+.sale-card .setting-row:hover {
+    border-color: #d7daf7;
+    box-shadow: 0 2px 10px rgba(79, 70, 229, .07);
+}
+
+.sale-card .setting-row .form-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    margin-bottom: 6px;
+}
+
+.sale-card .setting-row .form-select,
+.sale-card .setting-row .form-control {
+    border-color: #e2e4f5;
+}
+
+.sale-card .setting-row .form-select:focus,
+.sale-card .setting-row .form-control:focus {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 .2rem rgba(79, 70, 229, .15);
+}
+
+/* Round, icon-only add/remove buttons instead of stretched rectangles */
+.sale-card .setting-row [id$="-btn"] {
+    justify-content: flex-start;
+}
+
+.sale-card .setting-row [id$="-btn"] a.btn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+}
+
+.sale-card .setting-row [id$="-btn"] a.btn-success {
+    background: #4f46e5;
+}
+
+.sale-card .setting-row [id$="-btn"] a.btn-success:hover {
+    background: #4338ca;
+}
+
+.sale-card .setting-row [id$="-btn"] a.btn-danger {
+    background: #ef4444;
+}
+
+.sale-card .setting-row [id$="-btn"] a.btn-danger:hover {
+    background: #dc2626;
+}
+
+/* --- Sale details section --- */
+.sale-card .form-label {
+    font-weight: 600;
+    color: #374151;
+}
+
+/* --- Payment summary card --- */
+.sale-summary-card {
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    border-radius: 14px;
+    padding: 6px 22px;
+    color: #fff;
+    overflow: hidden;
+}
+
+.sale-summary-card table {
+    margin-bottom: 0;
+}
+
+.sale-summary-card table th,
+.sale-summary-card table td {
+    background: transparent !important;
+    color: #fff;
+    border-color: rgba(255, 255, 255, .18) !important;
+    padding: 10px 0;
+}
+
+.sale-summary-card table tr:last-child th,
+.sale-summary-card table tr:last-child td {
+    font-size: 1.05rem;
+    font-weight: 700;
+    border-top: 2px solid rgba(255, 255, 255, .5) !important;
+}
+
+@media (max-width: 991.98px) {
+    .sale-card {
+        padding: 18px;
+    }
+}

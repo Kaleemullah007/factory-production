@@ -201,6 +201,20 @@
                                         @enderror
                                     </div>
                                     <div class="col-lg-6 col-md-6 col-12 mt-2">
+                                        <label for="business_name"
+                                            class="form-label  fs-6">{{ __('en.Business Name') }}</label>
+                                        <input type="text"
+                                            class="form-control border-dark  @error('business_name') is-invalid @enderror"
+                                            id="business_name" name="business_name" placeholder="Your Business Name"
+                                            value="{{ old('business_name', auth()->user()->business_name) }}"
+                                            autocomplete="organization">
+                                        @error('business_name')
+                                            <span class="invalid-feedback" role="alert">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
+                                        @enderror
+                                    </div>
+                                    <div class="col-lg-6 col-md-6 col-12 mt-2">
                                         <label for="business_phone"
                                             class="form-label  fs-6">{{ __('en.Business Phone') }}</label>
                                         <input type="text"
@@ -242,6 +256,18 @@
                                         @enderror
                                     </div>
                                     <div class="col-lg-6 col-md-6 col-12 mt-2">
+                                        <label for="country" class="form-label  fs-6">{{ __('en.Country') }}</label>
+                                        <input type="text"
+                                            class="form-control border-dark  @error('country') is-invalid @enderror"
+                                            id="country" name="country" placeholder="Pakistan"
+                                            value="{{ old('country', auth()->user()->country) }}" autocomplete="country">
+                                        @error('country')
+                                            <span class="invalid-feedback" role="alert">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
+                                        @enderror
+                                    </div>
+                                    <div class="col-lg-6 col-md-6 col-12 mt-2">
                                         <label for="per_page"
                                             class="form-label  fs-6">{{ __('en.Per Page') }}</label>
                                         <input type="text"
@@ -259,7 +285,7 @@
                             </div>
                             <div class="col-lg-3 col-md-6 col-12 px-4">
                                 @php
-                                    if (file_exists('images/' . auth()->user()->logo)) {
+                                    if (auth()->user()->logo && file_exists(public_path('images/' . auth()->user()->logo))) {
                                         $image = '/images/' . auth()->user()->logo;
                                     } else {
                                         $image = '/assets/images/user1.png';
@@ -287,6 +313,56 @@
                                     </span>
                                 @enderror
                             </div> --}}
+                        </div>
+                    </div>
+                </div>
+                <div class="row p-2 mt-4">
+                    <div class="col-lg-12 col-12 shadow-css">
+                        <div class="row bg-grey py-3">
+                            <h5>{{ __('en.Signature Setting') }}</h5>
+                        </div>
+                        <div class="row d-flex justify-content-around mt-3 py-2 pb-4">
+                            <div class="col-lg-9 col-12">
+                                <div class="row d-flex">
+                                    <div class="col-lg-6 col-md-6 col-12 mt-2">
+                                        <label for="print_signature" class="form-label fs-6 d-block">{{ __('en.Receipt / Gate Pass Signature') }}</label>
+                                        <div class="form-check form-switch mt-2">
+                                            <input class="form-check-input" type="checkbox" role="switch"
+                                                id="print_signature" name="print_signature" value="1"
+                                                @checked(old('print_signature', auth()->user()->print_signature))>
+                                            <label class="form-check-label" for="print_signature">
+                                                {{ __('en.Print uploaded signature image (otherwise a blank line is printed for a manual signature)') }}
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-6 col-12 px-4">
+                                @php
+                                    if (auth()->user()->signature && file_exists(public_path('images/' . auth()->user()->signature))) {
+                                        $signatureImage = '/images/' . auth()->user()->signature;
+                                    } else {
+                                        $signatureImage = null;
+                                    }
+                                @endphp
+
+                                @if ($signatureImage)
+                                    <img class="img img-thumbnail d-block mx-auto bg-white" style="max-height:80px;" src="{{ $signatureImage }}" alt="Signature">
+                                @else
+                                    <div class="text-muted text-center small">{{ __('en.No signature uploaded yet') }}</div>
+                                @endif
+                                <div class="d-flex justify-content-center">
+                                    <input type="file"
+                                        class="w-75 mt-4 form-control float-center @error('signature') is-invalid @enderror"
+                                        id="signature" name="signature" value="{{ old('signature') }}"
+                                        autocomplete="signature">
+                                </div>
+                                @error('signature')
+                                    <span class="invalid-feedback d-block text-center" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
                         </div>
                     </div>
                 </div>

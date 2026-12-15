@@ -4,22 +4,104 @@
         $(".select2").select2();
     });
 
+    // Remembers each page's last-picked date range (named preset or custom)
+    // across full page reloads, so "This Month" still reads "This Month"
+    // after a refresh instead of resetting to a mismatched default.
+    function dateRangeStorageKey()
+    {
+        return 'dateRangeFilter:' + window.location.pathname;
+    }
+
+    function readSavedDateRange()
+    {
+        try {
+            return window.localStorage.getItem(dateRangeStorageKey());
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function saveDateRange(value)
+    {
+        try {
+            window.localStorage.setItem(dateRangeStorageKey(), value);
+        } catch (e) {
+            // localStorage unavailable (private mode, etc.) - nothing to persist.
+        }
+    }
+
     setTimeout(() => {
         $( document ).ready(function() {
 
             $(function() {
-                $('input[name="daterange"]').daterangepicker({
-                  opens: 'left'
+                var $input = $('input[name="daterange"]');
+                var saved = readSavedDateRange();
+                var restoredFromStorage = false;
+
+                if (saved && saved.indexOf(' - ') !== -1 && saved !== $input.val()) {
+                    $input.val(saved);
+                    restoredFromStorage = true;
+                }
+
+                var parts = $input.val().split(' - ');
+                var initialStart = moment(parts[0], 'MM/DD/YYYY');
+                var initialEnd = moment(parts[1], 'MM/DD/YYYY');
+
+                $input.daterangepicker({
+                  opens: 'left',
+                  autoUpdateInput: true,
+                  alwaysShowCalendars: true,
+                  startDate: initialStart.isValid() ? initialStart : moment(),
+                  endDate: initialEnd.isValid() ? initialEnd : moment(),
+                  ranges: {
+                     'Today': [moment(), moment()],
+                     'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                     'This Week': [moment().startOf('week'), moment().endOf('week')],
+                     'Last Week': [moment().subtract(1, 'week').startOf('week'), moment().subtract(1, 'week').endOf('week')],
+                     'This Month': [moment().startOf('month'), moment().endOf('month')],
+                     'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+                     'This Year': [moment().startOf('year'), moment().endOf('year')]
+                  },
+                  locale: {
+                     format: 'MM/DD/YYYY',
+                     customRangeLabel: 'Custom'
+                  }
                 }, function(start, end, label) {
-                  console.log("A new date selection was made: " + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD'));
+                  // Fires when the user actually applies a date selection,
+                  // never during the picker's own silent initialization.
+                  //
+                  // IMPORTANT: at this point the library has not yet written
+                  // the new range into the input's DOM value (that happens
+                  // later inside its own hide()/show() flow), so reading
+                  // $(this.element).val() here returns the *previous*
+                  // selection, not the one just picked. Every page's filter
+                  // function (getSales, getStatisticsForDashBoard, etc.)
+                  // reads that same input value, so without forcing it here
+                  // first, those requests always ran one click behind what
+                  // the box visibly showed. Build the string from start/end
+                  // directly and write it in ourselves before anything else
+                  // reads the input.
+                  var formatted = start.format('MM/DD/YYYY') + ' - ' + end.format('MM/DD/YYYY');
+                  $(this.element).val(formatted);
+                  saveDateRange(formatted);
+                  var cb = $(this.element).data('callback');
+                  if (cb && typeof window[cb] === 'function') {
+                      window[cb]();
+                  }
                 });
+
+                // The restored value may differ from what the page's own
+                // server-rendered content was built for (e.g. a hardcoded
+                // "month to date" default) - refresh once so the listing
+                // matches what the date box now shows.
+                if (restoredFromStorage) {
+                    var cb = $input.data('callback');
+                    if (cb && typeof window[cb] === 'function') {
+                        window[cb]();
+                    }
+                }
               });
         });
-
-
-        // $(".getSales").on("change", function () {
-        //     getSales();
-        // });
 
     }, 1000);
     // daterangepicker
@@ -33,9 +115,29 @@
 
     //  --------sidebar collapse toggle js ---------
     $(document).ready(function() {
-        $("#toggleSidebar").click(function() {
+        $("#toggleSidebar").click(function(e) {
+            e.stopPropagation();
             $(".left-menu").toggleClass("hide");
             $(".content-wrapper").toggleClass("hide");
+        });
+
+        // On mobile/tablet (where the sidebar overlays the page instead of
+        // sitting beside it), tapping anywhere outside the open sidebar
+        // closes it again, instead of requiring a second tap on the
+        // hamburger icon.
+        $(document).on("click touchstart", function(e) {
+            if (window.innerWidth > 1200) {
+                return;
+            }
+            var $menu = $(".left-menu");
+            if (!$menu.hasClass("hide")) {
+                return;
+            }
+            if ($(e.target).closest(".left-menu, #toggleSidebar").length) {
+                return;
+            }
+            $menu.removeClass("hide");
+            $(".content-wrapper").removeClass("hide");
         });
     });
 
@@ -90,7 +192,7 @@
         selected_product = $("#"+product_id).val();
         var productid = $("#"+id+"-product_id").val();
         if(productid == 'Choose'){
-            alert("Select Product to add new");
+            swal("Oops!", "Please select a product first.", "warning");
             return false;
         }
 
@@ -271,12 +373,12 @@
 
     function showLoader()
     {
-    alert("showLoader");
+        // no-op: reserved for a future loading indicator
     }
 
     function hideLoader()
     {
-    alert("hideLoader");
+        // no-op: reserved for a future loading indicator
     }
 
     function getStatisticsForDashBoard()
@@ -291,6 +393,87 @@
         $.ajax({
             type: "POST",
             url: "/get-dashboard",
+            data:{"daterange":daterange},
+            success: function(data) {
+                $('#searchable').html(data.html);
+            }
+        });
+
+    }
+
+    var yearlyProgressChart = null;
+
+    function loadYearlyChart(year)
+    {
+        $.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            }
+        });
+        $.ajax({
+            type: "GET",
+            url: "/get-yearly-chart",
+            data: {"year": year},
+            success: function (data) {
+                renderYearlyChart(data);
+            }
+        });
+    }
+
+    function renderYearlyChart(data)
+    {
+        var el = document.querySelector("#yearly-progress-chart");
+        if (!el || typeof ApexCharts === "undefined") {
+            return;
+        }
+
+        var options = {
+            chart: {
+                height: 360,
+                type: "line",
+                toolbar: { show: false },
+                fontFamily: "inherit"
+            },
+            series: [
+                { name: "Purchases", type: "column", data: data.purchases },
+                { name: "Production", type: "column", data: data.production },
+                { name: "Sale", type: "column", data: data.sale },
+                { name: "Profit", type: "line", data: data.profit }
+            ],
+            colors: ["#7c3aed", "#f59e0b", "#4f46e5", "#16a34a"],
+            stroke: {
+                width: [0, 0, 0, 3],
+                curve: "smooth"
+            },
+            plotOptions: {
+                bar: { columnWidth: "55%", borderRadius: 4 }
+            },
+            xaxis: { categories: data.labels },
+            legend: { position: "top" },
+            dataLabels: { enabled: false },
+            tooltip: { shared: true, intersect: false }
+        };
+
+        if (yearlyProgressChart) {
+            yearlyProgressChart.destroy();
+        }
+
+        yearlyProgressChart = new ApexCharts(el, options);
+        yearlyProgressChart.render();
+    }
+
+
+    function getProfitLoss()
+    {
+        var daterange = $("#daterange").val();
+        $.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            }
+        });
+        $.ajax({
+            type: "POST",
+            url: "/get-profit-loss",
             data:{"daterange":daterange},
             success: function(data) {
                 $('#searchable').html(data.html);
@@ -559,7 +742,7 @@
         selected_product = $("#"+product_id).val();
         console.log(selected_product);
         if(selected_product == 'Choose'){
-            alert("Select Product to add new");
+            swal("Oops!", "Please select a product first.", "warning");
             return false;
         }
         if($('#'+product_id).length > 1){
@@ -607,7 +790,9 @@
 
               success: function (data) {
                $("#" + FirstRowId+ "-btn").html(removeButton)
-                $(".setting").append(data)
+                var $newRow = $(data);
+                $(".setting").append($newRow);
+                $newRow.find('.select2').select2();
               }
             })
 
@@ -657,7 +842,11 @@
             success: function (data) {
                 console.log(data);
                 console.log("#" + lastRow[1]+ "-product_id");
-             $("#" + lastRow[1]+ "-product_id").html(data)
+             var $sel = $("#" + lastRow[1]+ "-product_id");
+             var wasSelect2 = $sel.hasClass('select2') && $sel.data('select2');
+             if (wasSelect2) { $sel.select2('destroy'); }
+             $sel.html(data);
+             if (wasSelect2) { $sel.select2(); }
 
               calcualtePrice();
             }

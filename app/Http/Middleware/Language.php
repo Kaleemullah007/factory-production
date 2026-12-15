@@ -20,7 +20,6 @@ class Language
         if (Session::has('locale')) {
             App::setLocale(Session::get('locale'));
         }
-        app()->setLocale($request->segment(1));
 
         return $next($request);
     }

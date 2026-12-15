@@ -229,21 +229,21 @@
                             <div>
                                 <span class="text-sm text-grey-m2 align-middle">To:</span>
                                 <span
-                                    class="text-600 text-110 text-blue align-middle">{{ $sales->Customer->name }}</span>
+                                    class="text-600 text-110 text-blue align-middle">{{ $sales->customer->name }}</span>
                             </div>
                             <div class="text-grey-m2">
                                 <div class="my-1">
-                                    {{ $sales->Customer->address }}
+                                    {{ $sales->customer->address }}
                                 </div>
                                 {{-- <div class="my-1">
                                     State, Country
                                 </div> --}}
                                 <div class="my-1"><i class="fa fa-phone fa-flip-horizontal text-secondary"></i>
-                                    <b class="text-600">{{ $sales->Customer->phone }}</b>
+                                    <b class="text-600">{{ $sales->customer->phone }}</b>
                                 </div>
                                 <div class="my-1"><i class="bi bi-envelope"></i>
                                     <b class="text-600"> <a
-                                            href="mailto:{{ $sales->Customer->email }}">{{ $sales->Customer->email }}</a></b>
+                                            href="mailto:{{ $sales->customer->email }}">{{ $sales->customer->email }}</a></b>
                                 </div>
                                 <div class="my-1"><span class=" text-600 text-90">Date:</span>
                                     {{ $sales->created_at->toFormattedDateString() }}
@@ -324,7 +324,7 @@
 
                                 <tbody class="text-95 text-secondary-d3">
                                     <tr></tr>
-                                    @foreach ($sales->Products as $sale)
+                                    @foreach ($sales->products as $sale)
                                         <tr>
                                             <td class="id">{{ $sale->id }}</td>
                                             <td class="service">{{ $sale->product_name }}</td>

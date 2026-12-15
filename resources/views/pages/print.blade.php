@@ -172,10 +172,10 @@
         </div>
         <div id="project">
             <div><span>PROJECT</span> Ahmed Industeries</div>
-            <div><span>CLIENT</span>{{ $sales->Customer->email }}</div>
-            <div><span>ADDRESS</span> {{ $sales->Customer->address }}, {{ $sales->Customer->address }},
-                {{ $sales->Customer->address }}</div>
-            <div><span>EMAIL</span> <a href="mailto:{{ $sales->Customer->email }}">{{ $sales->Customer->email }}</a>
+            <div><span>CLIENT</span>{{ $sales->customer->email }}</div>
+            <div><span>ADDRESS</span> {{ $sales->customer->address }}, {{ $sales->customer->address }},
+                {{ $sales->customer->address }}</div>
+            <div><span>EMAIL</span> <a href="mailto:{{ $sales->customer->email }}">{{ $sales->customer->email }}</a>
             </div>
             <div><span>DATE</span>{{ $sales->created_at->toFormattedDateString() }}</div>
             <div><span>DUE DATE</span>{{ $sales->created_at->toFormattedDateString() }}</div>
@@ -192,7 +192,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach ($sales->Products as $sale)
+                @foreach ($sales->products as $sale)
                     <tr>
                         <td class="service">{{ $sale->product_name }}</td>
                         <td class="unit">{{ auth()->user()->currency }}{{ $sale->sale_price }}</td>

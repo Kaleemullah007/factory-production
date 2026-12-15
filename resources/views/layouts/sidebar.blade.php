@@ -37,6 +37,16 @@
                                         class="hide-menu ">{{ __('en.Expense') }}</span></a>
                             </li>
 
+                            <li class="lii {{ (request()->is('gate-pass') || request()->is('gate-pass/*') ) ? 'active' : '' }}">
+                                <a href="{{ route('gate-pass.index') }}"><i class="bi fs-5 pe-2 bi-truck"></i><span
+                                        class="hide-menu ">{{ __('en.Gate Pass') }}</span></a>
+                            </li>
+
+                            <li class="lii {{ (request()->is('profit-loss') || request()->is('profit-loss/*') ) ? 'active' : '' }}">
+                                <a href="{{ route('profit-loss.index') }}"><i class="bi fs-5 pe-2 bi-graph-up-arrow"></i><span
+                                        class="hide-menu ">{{ __('en.Profit & Loss') }}</span></a>
+                            </li>
+
                         </ul>
                     </nav>
                 </div>

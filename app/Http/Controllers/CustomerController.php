@@ -13,12 +13,6 @@ use Illuminate\View\View;
 
 class CustomerController extends Controller
 {
-    public function __construct()
-    {
-
-        $this->middleware(['auth', 'verified']);
-    }
-
     public function recordsQuery($request)
     {
         $search = $request->search;
@@ -30,7 +24,7 @@ class CustomerController extends Controller
                                  ->withSum('customerSale', 'remaining_amount')
                                  ->withSum('customerSale', 'total')
                                  ->withSum('customerSale', 'paid_amount')
-                                 ->withSum('DespositSum', 'amount')
+                                 ->withSum('depositSum', 'amount')
                                  ->where('user_type', 'customer');
         if ($search != null) {
             $customers = $customers->where('name', 'like', '%'.$search.'%');
@@ -45,7 +39,7 @@ class CustomerController extends Controller
     public function index(Request $request)
     {
         $customers = $this->recordsQuery($request)
-            ->orderByRaw('(customer_sale_sum_remaining_amount - desposit_sum_sum_amount) ASC')
+            ->orderByRaw('(customer_sale_sum_remaining_amount - deposit_sum_sum_amount) ASC')
             ->paginate(auth()->user()->per_page ?? config('services.per_page', 10));
 
         if ($customers->lastPage() >= request('page')) {

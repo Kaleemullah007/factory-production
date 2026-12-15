@@ -394,10 +394,10 @@
         <article>
             <h1>Recipient</h1>
             <address >
-                <p>{{ $sales->Customer->name }}</p>
-                <p>{{ $sales->Customer->phone }}</p>
-                <p>{{ $sales->Customer->email }}</p>
-                <p>{{ $sales->Customer->address }}</p>
+                <p>{{ $sales->customer->name }}</p>
+                <p>{{ $sales->customer->phone }}</p>
+                <p>{{ $sales->customer->email }}</p>
+                <p>{{ $sales->customer->address }}</p>
             </address>
 
             <table class="meta">
@@ -425,7 +425,7 @@
                 </thead>
                 <tbody>
                     <tr></tr>
-                    @foreach ($sales->Products as $sale)
+                    @foreach ($sales->products as $sale)
                         <tr>
                             <td class="service">{{ $sale->product_name }}</td>
                             <td class="unit">{{ auth()->user()->currency }}{{ $sale->sale_price }}</td>

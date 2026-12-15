@@ -208,8 +208,8 @@
                               
                                 <tr>
                                     <th>{{$sale->id}}</th>
-                                    <td>{{$sale->Customer->name}}</td>
-                                    <td>{{$sale->Products->pluck('product_name')->join(',')}}</td>
+                                    <td>{{$sale->customer->name}}</td>
+                                    <td>{{$sale->products->pluck('product_name')->join(',')}}</td>
                                     <td>{{$sale->total_qty}}</td>
                                 </tr>
                                 @endforeach

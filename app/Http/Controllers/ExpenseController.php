@@ -12,12 +12,6 @@ use Illuminate\View\View;
 
 class ExpenseController extends Controller
 {
-    public function __construct()
-    {
-
-        $this->middleware(['auth', 'verified']);
-    }
-
     /**
      * Display a listing of the resource.
      */
@@ -98,8 +92,8 @@ class ExpenseController extends Controller
 
                 $orders = [
                     '',
-                    $sale->Customer->name,
-                    $sale->Product->name,
+                    $sale->customer->name,
+                    $sale->product->name,
                     $sale->sale_price,
                     $sale->qty,
                     $sale->stock,

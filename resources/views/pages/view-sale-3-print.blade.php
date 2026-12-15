@@ -137,10 +137,10 @@
                             </td>
 
                             <td style="width: 50%; text-align:right;">
-                                {{ $sales->Customer->name }}<br />
-                                {{ $sales->Customer->email }}<br />
-                                {{ $sales->Customer->phone }}<br />
-                                {{ $sales->Customer->address }}
+                                {{ $sales->customer->name }}<br />
+                                {{ $sales->customer->email }}<br />
+                                {{ $sales->customer->phone }}<br />
+                                {{ $sales->customer->address }}
                             </td>
                         </tr>
                     </table>
@@ -157,7 +157,7 @@
             </tr>
             <tbody class="">
                 {{-- <tr></tr> --}}
-                @foreach ($sales->Products as $sale)
+                @foreach ($sales->products as $sale)
                     <tr class="item">
                         <td style="width: 40%" class="service">{{ $sale->product_name }}</td>
                         <td style="width: 20%; text-align:center;" class="qty">{{ $sale->qty }}</td>

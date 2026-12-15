@@ -15,13 +15,6 @@ use Illuminate\View\View;
 
 class PurchaseController extends Controller
 {
-    public function __construct()
-    {
-
-        $this->middleware(['auth', 'verified']);
-
-    }
-
     /**
      * Display a listing of the resource.
      */
@@ -54,11 +47,12 @@ class PurchaseController extends Controller
             $purchases = $purchases->whereDate('created_at', '>=', $start_date)
                 ->whereDate('created_at', '<=', $end_date);
         }
-        if ($search != null) {
-
-            $purchases = $purchases->whereHas('vendor', function ($q) use ($search) {
-                $q->where('name', 'like', '%'.$search.'%');
-            })->orWhere('name', 'like', '%'.$search.'%');
+        if ($search != null && $search !== '') {
+            $purchases = $purchases->where(function ($query) use ($search) {
+                $query->whereHas('vendor', function ($q) use ($search) {
+                    $q->where('name', 'like', '%'.$search.'%');
+                })->orWhere('name', 'like', '%'.$search.'%');
+            });
         }
 
         return $purchases;
@@ -110,8 +104,8 @@ class PurchaseController extends Controller
 
                 $orders = [
                     '',
-                    $sale->Customer->name,
-                    $sale->Product->name,
+                    $sale->customer->name,
+                    $sale->product->name,
                     $sale->sale_price,
                     $sale->qty,
                     $sale->stock,

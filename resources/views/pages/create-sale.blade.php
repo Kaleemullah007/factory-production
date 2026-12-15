@@ -4,6 +4,10 @@
     Create Sale
 @endsection
 
+@section('style')
+    <link rel="stylesheet" href="{{ asset('assets/libs/custom/css/sale-form.css') }}">
+@endsection
+
 @section('content')
     <div class="container">
         <div class="container">
@@ -14,7 +18,7 @@
             </div>
             <hr>
             <div class="row p-3">
-                <div class="shadow-css">
+                <div class="shadow-css sale-card">
                     @include('message')
                     <form method="POST" action="{{ route('sale.store') }}" enctype="">
                         @csrf
@@ -34,6 +38,7 @@
                                 $counter = 0;
 
                             @endphp
+                            <div class="sale-section-title first">{{ __('en.Products') }}</div>
                             <div class="setting">
                                 @if (old('products'))
                                     @foreach (old('products') as $key => $product_old)
@@ -117,7 +122,7 @@
                                         <div class="col-lg-4 col-md-6 col-12 pt-1">
                                             <label for="product_id" class="form-label fs-6">{{ __('en.Product') }}</label>
                                             <select
-                                                class="form-select border-dark @error('product_id') is-invalid @enderror"
+                                                class="form-select border-dark select2 @error('product_id') is-invalid @enderror"
                                                 name="products[{{ $counter }}][product_id]"
                                                 id="{{ $counter }}-product_id"  autocomplete="product_id" required
                                                 onchange="getPrice({{$counter}})"
@@ -170,6 +175,7 @@
                                     </div>
                                 @endif
                             </div>
+                            <div class="sale-section-title">{{ __('en.Sale Details') }}</div>
                             <div class="col-lg-4 col-md-6 col-12 pt-1">
                                 <label for="user_id" class="form-label  fs-6">{{ __('en.Customer') }}</label>
                                 <div class="input-group input-group-md">
@@ -266,7 +272,8 @@
                         </div>
                         <div class="row justify-content-end mt-4">
                             <div class="col-lg-4 col-md-6 col-12">
-                                <table class="table table-striped border table-sm border-secondary">
+                                <div class="sale-summary-card">
+                                <table class="table table-sm mb-0">
                                     <tbody>
                                         <tr>
                                             <th class="col-4">{{ __('en.Sub-Total') }}</th>
@@ -290,6 +297,7 @@
                                         </tr>
                                     </tbody>
                                 </table>
+                                </div>
                             </div>
                         </div>
                         <!-- save button row included below -->

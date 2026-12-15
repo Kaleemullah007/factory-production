@@ -3,7 +3,7 @@
                                     <div class="col-lg-4 col-md-6 col-12 pt-1">
                                         <label for="product_id" class="form-label fs-6">{{ __('en.Product') }}</label>
                                         <select
-                                            class="form-select border-dark @error('product_id') is-invalid @enderror"
+                                            class="form-select border-dark select2 @error('product_id') is-invalid @enderror"
                                             name="products[{{$new_row}}][product_id]" id="{{$new_row}}-product_id" autocomplete="product_id"
                                              required  onchange="getPrice({{$new_row}})">
                                             <option>{{ __('en.Choose') }}</option>
